@@ -40,7 +40,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     if (nextTheme !== theme) {
       setTheme(nextTheme);
     }
-  }, [theme]);
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");

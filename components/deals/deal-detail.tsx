@@ -20,7 +20,7 @@ export function DealDetailView({ appId }: { appId: string }) {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-8 px-6 py-10 md:px-10">
       <div className="flex items-center justify-between">
-        <Link className="inline-flex h-11 items-center rounded-2xl border border-line bg-white/70 px-4 text-sm font-medium text-slate-700" href="/">
+        <Link className="inline-flex h-11 items-center rounded-2xl border border-line bg-white/70 px-4 text-sm font-medium text-slate-700" href="/steam">
           목록으로
         </Link>
         <p className="text-sm text-slate-500">GET /api/v1/deals/{appId}</p>
