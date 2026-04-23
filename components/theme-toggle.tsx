@@ -1,9 +1,15 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useTheme } from "@/components/providers";
 
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <button
@@ -12,8 +18,8 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
     >
-      <span className="text-lg">{theme === "dark" ? "☾" : "☀"}</span>
-      <span>{theme === "dark" ? "Dark" : "Light"}</span>
+      <span className="text-lg">{mounted ? (theme === "dark" ? "☾" : "☀") : "◌"}</span>
+      <span>{mounted ? (theme === "dark" ? "Dark" : "Light") : "Theme"}</span>
     </button>
   );
 }

@@ -53,9 +53,9 @@ export function DealsList() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-8 px-6 py-10 md:px-10">
-      <section className="relative overflow-hidden rounded-[36px] border border-[var(--line-color)] bg-[var(--bg-secondary)] px-8 py-10 shadow-panel backdrop-blur md:px-10 md:py-12">
+      <section className="relative overflow-hidden rounded-[36px] border border-[var(--line-color)] bg-[var(--bg-secondary)] px-8 py-8 shadow-panel backdrop-blur md:px-10 md:py-10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(124,226,195,0.18),transparent_32%),radial-gradient(circle_at_85%_15%,rgba(255,140,105,0.18),transparent_26%)]" />
-        <div className="relative grid gap-8 xl:grid-cols-[minmax(0,1.15fr)_360px] xl:items-end">
+        <div className="relative grid gap-8 xl:grid-cols-[minmax(0,1.15fr)_360px] xl:items-start">
           <div className="space-y-6">
             <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--line-color)] bg-black/5 px-4 py-2 text-xs uppercase tracking-[0.22em] text-[var(--text-muted)] dark:bg-white/5">
               <span className="h-2 w-2 rounded-full bg-mint" />
@@ -95,7 +95,7 @@ export function DealsList() {
               </div>
 
               <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end" onSubmit={handleSubmit}>
-                <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+                <div className="grid gap-3 sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_minmax(220px,1.2fr)]">
                   <label className="flex min-w-0 flex-col gap-2 text-sm text-[var(--text-muted)]">
                     게임명
                     <input
@@ -109,7 +109,7 @@ export function DealsList() {
                   <label className="flex min-w-0 flex-col gap-2 text-sm text-[var(--text-muted)]">
                     정렬
                     <select
-                      className="h-12 w-full rounded-2xl border border-[var(--line-color)] bg-transparent px-4 text-base text-[var(--text-primary)] outline-none transition focus:border-mint"
+                      className="h-12 w-full rounded-2xl border border-[var(--line-color)] bg-transparent px-4 pr-10 text-base text-[var(--text-primary)] outline-none transition focus:border-mint"
                       name="sort"
                       value={filtersInput.sort}
                       onChange={(event) =>
