@@ -65,7 +65,7 @@ export function DealDetailView({ appId }: { appId: string }) {
                     {formatDiscount(dealQuery.data.discountPercent)}
                   </span>
                   <span className="rounded-full border border-line bg-slate-50 px-3 py-1.5 text-sm text-slate-700">
-                    {dealQuery.data.reviewScoreDesc ?? "리뷰 정보 없음"}
+                    {dealQuery.data.reviewScoreDescKo ?? dealQuery.data.reviewScoreDesc ?? "리뷰 정보 없음"}
                   </span>
                 </div>
 

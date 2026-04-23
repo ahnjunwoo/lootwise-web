@@ -6,27 +6,49 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { getTopDeals } from "@/lib/api/deals";
 import { ApiClientError } from "@/lib/api/fetcher";
-import type { DealSummary } from "@/lib/types";
+import type { DealSearchParams, DealSort, DealSummary } from "@/lib/types";
 import { formatCompactCurrency, formatCurrency, formatDiscount, resolvePriceLabel } from "@/lib/utils/format";
 
+const SORT_OPTIONS: Array<{ label: string; value: DealSort }> = [
+  { label: "할인율 높은 순", value: "DISCOUNT_DESC" },
+  { label: "가격 낮은 순", value: "PRICE_ASC" },
+  { label: "리뷰 수 많은 순", value: "REVIEW_COUNT_DESC" },
+  { label: "리뷰 점수 높은 순", value: "REVIEW_SCORE_DESC" },
+  { label: "최신 할인 순", value: "LATEST_DESC" },
+];
+
 export function DealsList() {
-  const [limitInput, setLimitInput] = useState("20");
-  const [limit, setLimit] = useState(20);
+  const [filtersInput, setFiltersInput] = useState({
+    keyword: "",
+    minDiscountPercent: "",
+    maxFinalPrice: "",
+    minReviewScore: "",
+    reviewScoreDesc: "",
+    sort: "DISCOUNT_DESC" as DealSort,
+    limit: "20",
+  });
+  const [filters, setFilters] = useState<DealSearchParams>({
+    sort: "DISCOUNT_DESC",
+    limit: 20,
+  });
 
   const dealsQuery = useQuery<DealSummary[], ApiClientError>({
-    queryKey: ["deals", limit],
-    queryFn: () => getTopDeals(limit),
+    queryKey: ["deals", filters],
+    queryFn: () => getTopDeals(filters),
   });
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const nextLimit = Number(limitInput);
 
-    if (Number.isNaN(nextLimit)) {
-      return;
-    }
-
-    setLimit(Math.min(100, Math.max(1, nextLimit)));
+    setFilters({
+      keyword: normalizeString(filtersInput.keyword),
+      minDiscountPercent: clampNumber(filtersInput.minDiscountPercent, 1, 100),
+      maxFinalPrice: clampNumber(filtersInput.maxFinalPrice, 0),
+      minReviewScore: clampNumber(filtersInput.minReviewScore, 0, 100),
+      reviewScoreDesc: normalizeString(filtersInput.reviewScoreDesc),
+      sort: filtersInput.sort,
+      limit: clampNumber(filtersInput.limit, 1, 100) ?? 20,
+    });
   };
 
   return (
@@ -73,6 +95,91 @@ export function DealsList() {
               </div>
 
               <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end" onSubmit={handleSubmit}>
+                <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+                  <label className="flex min-w-0 flex-col gap-2 text-sm text-[var(--text-muted)]">
+                    게임명
+                    <input
+                      className="h-12 w-full rounded-2xl border border-[var(--line-color)] bg-transparent px-4 text-base text-[var(--text-primary)] outline-none transition focus:border-mint"
+                      name="keyword"
+                      type="text"
+                      value={filtersInput.keyword}
+                      onChange={(event) => setFiltersInput((current) => ({ ...current, keyword: event.target.value }))}
+                    />
+                  </label>
+                  <label className="flex min-w-0 flex-col gap-2 text-sm text-[var(--text-muted)]">
+                    정렬
+                    <select
+                      className="h-12 w-full rounded-2xl border border-[var(--line-color)] bg-transparent px-4 text-base text-[var(--text-primary)] outline-none transition focus:border-mint"
+                      name="sort"
+                      value={filtersInput.sort}
+                      onChange={(event) =>
+                        setFiltersInput((current) => ({ ...current, sort: event.target.value as DealSort }))
+                      }
+                    >
+                      {SORT_OPTIONS.map((option) => (
+                        <option key={option.value} className="bg-[var(--bg-elevated)] text-[var(--text-primary)]" value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex min-w-0 flex-col gap-2 text-sm text-[var(--text-muted)]">
+                    최소 할인율
+                    <input
+                      className="h-12 w-full rounded-2xl border border-[var(--line-color)] bg-transparent px-4 text-base text-[var(--text-primary)] outline-none transition focus:border-mint"
+                      inputMode="numeric"
+                      max={100}
+                      min={1}
+                      name="minDiscountPercent"
+                      type="number"
+                      value={filtersInput.minDiscountPercent}
+                      onChange={(event) =>
+                        setFiltersInput((current) => ({ ...current, minDiscountPercent: event.target.value }))
+                      }
+                    />
+                  </label>
+                  <label className="flex min-w-0 flex-col gap-2 text-sm text-[var(--text-muted)]">
+                    최대 가격
+                    <input
+                      className="h-12 w-full rounded-2xl border border-[var(--line-color)] bg-transparent px-4 text-base text-[var(--text-primary)] outline-none transition focus:border-mint"
+                      inputMode="numeric"
+                      min={0}
+                      name="maxFinalPrice"
+                      type="number"
+                      value={filtersInput.maxFinalPrice}
+                      onChange={(event) =>
+                        setFiltersInput((current) => ({ ...current, maxFinalPrice: event.target.value }))
+                      }
+                    />
+                  </label>
+                  <label className="flex min-w-0 flex-col gap-2 text-sm text-[var(--text-muted)]">
+                    최소 리뷰 점수
+                    <input
+                      className="h-12 w-full rounded-2xl border border-[var(--line-color)] bg-transparent px-4 text-base text-[var(--text-primary)] outline-none transition focus:border-mint"
+                      inputMode="numeric"
+                      max={100}
+                      min={0}
+                      name="minReviewScore"
+                      type="number"
+                      value={filtersInput.minReviewScore}
+                      onChange={(event) =>
+                        setFiltersInput((current) => ({ ...current, minReviewScore: event.target.value }))
+                      }
+                    />
+                  </label>
+                  <label className="flex min-w-0 flex-col gap-2 text-sm text-[var(--text-muted)]">
+                    리뷰 문구
+                    <input
+                      className="h-12 w-full rounded-2xl border border-[var(--line-color)] bg-transparent px-4 text-base text-[var(--text-primary)] outline-none transition focus:border-mint"
+                      name="reviewScoreDesc"
+                      type="text"
+                      value={filtersInput.reviewScoreDesc}
+                      onChange={(event) =>
+                        setFiltersInput((current) => ({ ...current, reviewScoreDesc: event.target.value }))
+                      }
+                    />
+                  </label>
+                </div>
                 <label className="flex min-w-0 flex-col gap-2 text-sm text-[var(--text-muted)]">
                   조회 개수
                   <input
@@ -82,8 +189,8 @@ export function DealsList() {
                     min={1}
                     name="limit"
                     type="number"
-                    value={limitInput}
-                    onChange={(event) => setLimitInput(event.target.value)}
+                    value={filtersInput.limit}
+                    onChange={(event) => setFiltersInput((current) => ({ ...current, limit: event.target.value }))}
                   />
                 </label>
                 <button
@@ -95,7 +202,7 @@ export function DealsList() {
               </form>
 
               <div className="rounded-2xl border border-[var(--line-color)] bg-[var(--bg-secondary)] px-4 py-3 text-sm text-[var(--text-muted)]">
-                상위 {limit}개 딜을 기준으로 가장 강한 할인 게임을 보여줍니다.
+                현재 조건 기준 상위 {filters.limit ?? 20}개 딜을 우선 노출합니다.
               </div>
             </div>
           </aside>
@@ -187,7 +294,7 @@ export function DealsList() {
                       <div className="min-w-0 rounded-2xl border border-[var(--line-color)] bg-[var(--bg-elevated)] p-4">
                         <p className="text-xs uppercase tracking-[0.18em] text-[var(--text-muted)]">Review Score</p>
                         <p className="mt-3 break-words text-base font-medium leading-7">
-                          {deal.reviewScoreDesc ?? "정보 없음"}
+                          {deal.reviewScoreDescKo ?? deal.reviewScoreDesc ?? "정보 없음"}
                         </p>
                       </div>
                     </div>
@@ -239,4 +346,28 @@ function StatePanel({
       <p className="mt-2 text-sm leading-6 opacity-80">{description}</p>
     </div>
   );
+}
+
+function clampNumber(value: string, min: number, max?: number) {
+  if (value.trim() === "") {
+    return undefined;
+  }
+
+  const parsed = Number(value);
+
+  if (Number.isNaN(parsed)) {
+    return undefined;
+  }
+
+  if (max !== undefined) {
+    return Math.min(max, Math.max(min, parsed));
+  }
+
+  return Math.max(min, parsed);
+}
+
+function normalizeString(value: string) {
+  const trimmed = value.trim();
+
+  return trimmed === "" ? undefined : trimmed;
 }
