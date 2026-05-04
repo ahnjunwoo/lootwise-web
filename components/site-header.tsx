@@ -42,6 +42,16 @@ export function SiteHeader() {
         </div>
 
         <div className="flex items-center gap-3">
+          <Link
+            className={`hidden h-10 items-center rounded-2xl px-4 text-sm font-semibold transition sm:inline-flex ${
+              pathname === "/auth"
+                ? "bg-ink text-white dark:bg-white dark:text-ink"
+                : "border border-[var(--line-color)] text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5"
+            }`}
+            href="/auth"
+          >
+            로그인
+          </Link>
           <div className="hidden text-right md:block">
             <p className="text-xs uppercase tracking-[0.2em] text-[var(--text-muted)]">Theme</p>
             <p className="text-sm font-medium">Light / Dark</p>
@@ -52,4 +62,3 @@ export function SiteHeader() {
     </header>
   );
 }
-
